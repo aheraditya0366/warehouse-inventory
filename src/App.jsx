@@ -424,18 +424,18 @@ const WarehouseInventoryApp = () => {
   // Sidebar component
   const Sidebar = () => (
     <div
-      className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transform ${
+      className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 shadow-lg transform ${
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       } transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0`}
     >
-      <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200">
+      <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center">
           <Package className="h-8 w-8 text-blue-600 mr-3" />
-          <h1 className="text-xl font-semibold text-gray-900">Warehouse</h1>
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Warehouse</h1>
         </div>
         <button
           onClick={() => setSidebarOpen(false)}
-          className="lg:hidden text-gray-500 hover:text-gray-700"
+          className="lg:hidden text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
         >
           <X className="h-6 w-6" />
         </button>
@@ -450,8 +450,8 @@ const WarehouseInventoryApp = () => {
             }}
             className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
               currentView === "dashboard"
-                ? "bg-blue-100 text-blue-700"
-                : "text-gray-700 hover:bg-gray-100"
+                ? "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300"
+                : "text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
             }`}
           >
             <DollarSign className="h-5 w-5 mr-3" />
@@ -465,8 +465,8 @@ const WarehouseInventoryApp = () => {
             }}
             className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
               currentView === "products"
-                ? "bg-blue-100 text-blue-700"
-                : "text-gray-700 hover:bg-gray-100"
+                ? "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300"
+                : "text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
             }`}
           >
             <Package className="h-5 w-5 mr-3" />
@@ -480,8 +480,8 @@ const WarehouseInventoryApp = () => {
             }}
             className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
               currentView === "settings"
-                ? "bg-blue-100 text-blue-700"
-                : "text-gray-700 hover:bg-gray-100"
+                ? "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300"
+                : "text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
             }`}
           >
             <Settings className="h-5 w-5 mr-3" />
@@ -489,10 +489,10 @@ const WarehouseInventoryApp = () => {
           </button>
         </div>
 
-        <div className="mt-8 pt-8 border-t border-gray-200">
+        <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+            className="w-full flex items-center px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
           >
             <LogOut className="h-5 w-5 mr-3" />
             Logout
@@ -504,7 +504,7 @@ const WarehouseInventoryApp = () => {
 
   // Main Application
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
       {/* Sidebar */}
       <Sidebar />
 
@@ -519,7 +519,7 @@ const WarehouseInventoryApp = () => {
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden lg:ml-0">
         {/* Header */}
-        <header className="bg-white shadow-sm border-b px-4 sm:px-6 lg:px-8">
+        <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
               <button
@@ -528,13 +528,13 @@ const WarehouseInventoryApp = () => {
               >
                 <Menu className="h-6 w-6" />
               </button>
-              <h2 className="text-xl font-semibold text-gray-900 capitalize">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 capitalize">
                 {currentView}
               </h2>
             </div>
 
             <div className="flex items-center space-x-4">
-              <span className="text-sm text-gray-500">
+              <span className="text-sm text-gray-500 dark:text-gray-300">
                 Welcome, {localStorage.getItem("warehouseUser")}
               </span>
             </div>
@@ -542,22 +542,22 @@ const WarehouseInventoryApp = () => {
         </header>
 
         {/* Main content area */}
-        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
+        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 dark:bg-gray-900">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
             {/* Settings View */}
             {currentView === "settings" && (
               <div className="space-y-6 max-w-2xl">
-                <h3 className="text-2xl font-bold text-gray-900">Global Settings</h3>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Global Settings</h3>
 
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-6">
+                <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 space-y-6">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
                       Default Low Stock Threshold
                     </label>
                     <input
                       type="number"
                       min="1"
-                      className="w-full max-w-xs px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="w-full max-w-xs px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                       value={settings.lowStockThreshold}
                       onChange={(e) =>
                         setSettings({ ...settings, lowStockThreshold: Math.max(1, parseInt(e.target.value || '0')) })
@@ -566,11 +566,11 @@ const WarehouseInventoryApp = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
                       Default Currency
                     </label>
                     <select
-                      className="w-full max-w-xs px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="w-full max-w-xs px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                       value={settings.currency}
                       onChange={(e) => setSettings({ ...settings, currency: e.target.value })}
                     >
@@ -582,12 +582,12 @@ const WarehouseInventoryApp = () => {
 
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-gray-700">Dark Mode</p>
-                      <p className="text-xs text-gray-500">Save preference in localStorage</p>
+                      <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Dark Mode</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">Save preference in localStorage</p>
                     </div>
                     <button
                       onClick={() => setSettings({ ...settings, darkMode: !settings.darkMode })}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.darkMode ? 'bg-blue-600' : 'bg-gray-300'}`}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.darkMode ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'}`}
                     >
                       <span
                         className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.darkMode ? 'translate-x-6' : 'translate-x-1'}`}
