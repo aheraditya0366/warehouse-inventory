@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   X,
+  Settings,
 } from "lucide-react";
 
 // Mock initial data
@@ -85,18 +86,57 @@ const WarehouseInventoryApp = () => {
     price: "",
   });
 
+  // Global settings state
+  const [settings, setSettings] = useState({
+    lowStockThreshold: 10,
+    currency: "USD", // USD, INR, EUR
+    darkMode: false,
+  });
+
+  const currencySymbols = { USD: "$", INR: "₹", EUR: "€" };
+  const getCurrencySymbol = (code) => currencySymbols[code] || "$";
+  const formatCurrency = (amount) =>
+    new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: settings.currency,
+      maximumFractionDigits: 2,
+    }).format(amount || 0);
+
   // Initialize data and check login state on component mount
   useEffect(() => {
     // Check if user was previously logged in
-    const savedLoginState = sessionStorage.getItem("warehouseLoggedIn");
-    const savedUser = sessionStorage.getItem("warehouseUser");
+    const savedLoginState = localStorage.getItem("warehouseLoggedIn");
+    const savedUser = localStorage.getItem("warehouseUser");
 
     if (savedLoginState === "true" && savedUser) {
       setIsLoggedIn(true);
     }
 
+    // Load settings
+    const savedSettings = localStorage.getItem("warehouseSettings");
+    if (savedSettings) {
+      try {
+        const parsedSettings = JSON.parse(savedSettings);
+        setSettings((prev) => ({ ...prev, ...parsedSettings }));
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    // Apply dark mode on initial load
+    if (typeof document !== "undefined") {
+      try {
+        const parsed = savedSettings ? JSON.parse(savedSettings) : null;
+        if (parsed?.darkMode) {
+          document.documentElement.classList.add("dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+        }
+      } catch {}
+    }
+
     // Load products data
-    const savedProducts = sessionStorage.getItem("warehouseProducts");
+    const savedProducts = localStorage.getItem("warehouseProducts");
     if (savedProducts) {
       try {
         const parsedProducts = JSON.parse(savedProducts);
@@ -113,12 +153,28 @@ const WarehouseInventoryApp = () => {
     }
   }, []);
 
-  // Save products to session storage whenever products change
+  // Save products to local storage whenever products change
   useEffect(() => {
     if (products.length > 0) {
-      sessionStorage.setItem("warehouseProducts", JSON.stringify(products));
+      localStorage.setItem("warehouseProducts", JSON.stringify(products));
     }
   }, [products]);
+
+  // Persist settings when they change
+  useEffect(() => {
+    localStorage.setItem("warehouseSettings", JSON.stringify(settings));
+  }, [settings]);
+
+  // Toggle dark mode class
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      if (settings.darkMode) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    }
+  }, [settings.darkMode]);
 
   // Filter products based on search term
   useEffect(() => {
@@ -134,8 +190,8 @@ const WarehouseInventoryApp = () => {
   const handleLogin = () => {
     if (loginData.username.trim() && loginData.password.trim()) {
       setIsLoggedIn(true);
-      sessionStorage.setItem("warehouseLoggedIn", "true");
-      sessionStorage.setItem("warehouseUser", loginData.username);
+      localStorage.setItem("warehouseLoggedIn", "true");
+      localStorage.setItem("warehouseUser", loginData.username);
     } else {
       alert("Please enter both username and password");
     }
@@ -144,8 +200,8 @@ const WarehouseInventoryApp = () => {
   const handleLogout = () => {
     setIsLoggedIn(false);
     setLoginData({ username: "", password: "" });
-    sessionStorage.removeItem("warehouseLoggedIn");
-    sessionStorage.removeItem("warehouseUser");
+    localStorage.removeItem("warehouseLoggedIn");
+    localStorage.removeItem("warehouseUser");
     setSidebarOpen(false);
   };
 
@@ -215,13 +271,13 @@ const WarehouseInventoryApp = () => {
   // Utility functions
   const getStatus = (quantity) => {
     if (quantity === 0) return "Out of Stock";
-    if (quantity < 10) return "Low Stock";
+    if (quantity < settings.lowStockThreshold) return "Low Stock";
     return "In Stock";
   };
 
   const getStatusColor = (quantity) => {
     if (quantity === 0) return "bg-red-100 text-red-800";
-    if (quantity < 10) return "bg-yellow-100 text-yellow-800";
+    if (quantity < settings.lowStockThreshold) return "bg-yellow-100 text-yellow-800";
     return "bg-green-100 text-green-800";
   };
 
@@ -257,13 +313,38 @@ const WarehouseInventoryApp = () => {
     window.URL.revokeObjectURL(url);
   };
 
+  const exportToExcel = () => {
+    const escapeHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const rows = products
+      .map((p) => {
+        const total = (p.quantity * p.price) || 0;
+        return `<tr>
+          <td>${escapeHtml(p.name)}</td>
+          <td>${escapeHtml(p.category)}</td>
+          <td>${p.quantity}</td>
+          <td>${p.price}</td>
+          <td>${total.toFixed(2)}</td>
+          <td>${escapeHtml(getStatus(p.quantity))}</td>
+        </tr>`;
+      })
+      .join("");
+    const table = `<!DOCTYPE html><html><head><meta charset="utf-8" /></head><body><table border="1"><thead><tr><th>Name</th><th>Category</th><th>Quantity</th><th>Price</th><th>Total Value</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+    const blob = new Blob([table], { type: "application/vnd.ms-excel" });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "warehouse_inventory.xls";
+    link.click();
+    window.URL.revokeObjectURL(url);
+  };
+
   // Calculate dashboard metrics
   const totalStockValue = products.reduce(
     (sum, product) => sum + product.quantity * product.price,
     0
   );
   const lowStockItems = products.filter(
-    (product) => product.quantity < 10 && product.quantity > 0
+    (product) => product.quantity < settings.lowStockThreshold && product.quantity > 0
   ).length;
   const outOfStockItems = products.filter(
     (product) => product.quantity === 0
@@ -391,6 +472,21 @@ const WarehouseInventoryApp = () => {
             <Package className="h-5 w-5 mr-3" />
             Products
           </button>
+
+          <button
+            onClick={() => {
+              setCurrentView("settings");
+              setSidebarOpen(false);
+            }}
+            className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+              currentView === "settings"
+                ? "bg-blue-100 text-blue-700"
+                : "text-gray-700 hover:bg-gray-100"
+            }`}
+          >
+            <Settings className="h-5 w-5 mr-3" />
+            Settings
+          </button>
         </div>
 
         <div className="mt-8 pt-8 border-t border-gray-200">
@@ -439,7 +535,7 @@ const WarehouseInventoryApp = () => {
 
             <div className="flex items-center space-x-4">
               <span className="text-sm text-gray-500">
-                Welcome, {sessionStorage.getItem("warehouseUser")}
+                Welcome, {localStorage.getItem("warehouseUser")}
               </span>
             </div>
           </div>
@@ -448,6 +544,59 @@ const WarehouseInventoryApp = () => {
         {/* Main content area */}
         <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            {/* Settings View */}
+            {currentView === "settings" && (
+              <div className="space-y-6 max-w-2xl">
+                <h3 className="text-2xl font-bold text-gray-900">Global Settings</h3>
+
+                <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Default Low Stock Threshold
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      className="w-full max-w-xs px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      value={settings.lowStockThreshold}
+                      onChange={(e) =>
+                        setSettings({ ...settings, lowStockThreshold: Math.max(1, parseInt(e.target.value || '0')) })
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Default Currency
+                    </label>
+                    <select
+                      className="w-full max-w-xs px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      value={settings.currency}
+                      onChange={(e) => setSettings({ ...settings, currency: e.target.value })}
+                    >
+                      <option value="USD">US Dollar ($)</option>
+                      <option value="INR">Indian Rupee (₹)</option>
+                      <option value="EUR">Euro (€)</option>
+                    </select>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-700">Dark Mode</p>
+                      <p className="text-xs text-gray-500">Save preference in localStorage</p>
+                    </div>
+                    <button
+                      onClick={() => setSettings({ ...settings, darkMode: !settings.darkMode })}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.darkMode ? 'bg-blue-600' : 'bg-gray-300'}`}
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.darkMode ? 'translate-x-6' : 'translate-x-1'}`}
+                      />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
             {/* Dashboard View */}
             {currentView === "dashboard" && (
               <div className="space-y-8">
@@ -455,13 +604,22 @@ const WarehouseInventoryApp = () => {
                   <h3 className="text-2xl font-bold text-gray-900 mb-4 sm:mb-0">
                     Inventory Overview
                   </h3>
-                  <button
-                    onClick={exportToCSV}
-                    className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 flex items-center transition-colors"
-                  >
-                    <Download className="h-4 w-4 mr-2" />
-                    Export CSV
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={exportToCSV}
+                      className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 flex items-center transition-colors"
+                    >
+                      <Download className="h-4 w-4 mr-2" />
+                      Export CSV
+                    </button>
+                    <button
+                      onClick={exportToExcel}
+                      className="bg-emerald-600 text-white px-6 py-2 rounded-lg hover:bg-emerald-700 flex items-center transition-colors"
+                    >
+                      <Download className="h-4 w-4 mr-2" />
+                      Export Excel
+                    </button>
+                  </div>
                 </div>
 
                 {/* Dashboard Cards */}
@@ -476,7 +634,7 @@ const WarehouseInventoryApp = () => {
                           Total Stock Value
                         </p>
                         <p className="text-2xl font-bold text-gray-900">
-                          ${totalStockValue.toLocaleString()}
+                          {formatCurrency(totalStockValue)}
                         </p>
                       </div>
                     </div>
@@ -558,15 +716,11 @@ const WarehouseInventoryApp = () => {
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-200">
                         {products
-                          .filter((product) => product.quantity < 10)
+                          .filter((product) => product.quantity < settings.lowStockThreshold)
                           .map((product) => (
                             <tr
                               key={product.id}
-                              className={
-                                product.quantity === 0
-                                  ? "bg-red-50"
-                                  : "bg-yellow-50"
-                              }
+                              className={"bg-red-50"}
                             >
                               <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                 {product.name}
@@ -590,7 +744,7 @@ const WarehouseInventoryApp = () => {
                           ))}
                       </tbody>
                     </table>
-                    {products.filter((product) => product.quantity < 10)
+                    {products.filter((product) => product.quantity < settings.lowStockThreshold)
                       .length === 0 && (
                       <div className="text-center py-12 text-gray-500">
                         <Package className="h-12 w-12 text-gray-300 mx-auto mb-4" />
@@ -679,10 +833,8 @@ const WarehouseInventoryApp = () => {
                           <tr
                             key={product.id}
                             className={`${
-                              product.quantity === 0
+                              product.quantity === 0 || product.quantity < settings.lowStockThreshold
                                 ? "bg-red-50"
-                                : product.quantity < 10
-                                ? "bg-yellow-50"
                                 : "hover:bg-gray-50"
                             } transition-colors`}
                           >
@@ -696,10 +848,10 @@ const WarehouseInventoryApp = () => {
                               {product.quantity}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                              ${product.price.toFixed(2)}
+                              {formatCurrency(product.price)}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
-                              ${(product.quantity * product.price).toFixed(2)}
+                              {formatCurrency(product.quantity * product.price)}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <span
@@ -825,7 +977,7 @@ const WarehouseInventoryApp = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Price ($) *
+                  Price ({getCurrencySymbol(settings.currency)}) *
                 </label>
                 <input
                   type="number"
