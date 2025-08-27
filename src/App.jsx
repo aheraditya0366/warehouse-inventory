@@ -624,7 +624,7 @@ const WarehouseInventoryApp = () => {
 
                 {/* Dashboard Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                  <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
                     <div className="flex items-center">
                       <div className="p-2 bg-green-100 rounded-lg">
                         <DollarSign className="h-6 w-6 text-green-600" />
@@ -640,7 +640,7 @@ const WarehouseInventoryApp = () => {
                     </div>
                   </div>
 
-                  <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                  <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
                     <div className="flex items-center">
                       <div className="p-2 bg-blue-100 rounded-lg">
                         <Package className="h-6 w-6 text-blue-600" />
@@ -656,7 +656,7 @@ const WarehouseInventoryApp = () => {
                     </div>
                   </div>
 
-                  <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                  <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
                     <div className="flex items-center">
                       <div className="p-2 bg-yellow-100 rounded-lg">
                         <AlertTriangle className="h-6 w-6 text-yellow-600" />
@@ -672,7 +672,7 @@ const WarehouseInventoryApp = () => {
                     </div>
                   </div>
 
-                  <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                  <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
                     <div className="flex items-center">
                       <div className="p-2 bg-red-100 rounded-lg">
                         <AlertTriangle className="h-6 w-6 text-red-600" />
@@ -690,15 +690,15 @@ const WarehouseInventoryApp = () => {
                 </div>
 
                 {/* Items Requiring Attention */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
                   <div className="px-6 py-4 border-b border-gray-200">
                     <h4 className="text-lg font-semibold text-gray-900">
                       Items Requiring Attention
                     </h4>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
+                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                      <thead className="bg-gray-50 dark:bg-gray-700">
                         <tr>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Product
@@ -714,7 +714,7 @@ const WarehouseInventoryApp = () => {
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
+                      <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                         {products
                           .filter((product) => product.quantity < settings.lowStockThreshold)
                           .map((product) => (
@@ -800,10 +800,10 @@ const WarehouseInventoryApp = () => {
                 </div>
 
                 {/* Products Table */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
+                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                      <thead className="bg-gray-50 dark:bg-gray-700">
                         <tr>
                           <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Product Name
@@ -828,7 +828,7 @@ const WarehouseInventoryApp = () => {
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
+                      <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                         {filteredProducts.map((product) => (
                           <tr
                             key={product.id}
